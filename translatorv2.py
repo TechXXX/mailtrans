@@ -27,12 +27,15 @@ def get_llm_config():
 
     if provider == "openai":
         api_key = os.getenv("OPENAI_API_KEY")
-        model = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
+        model = os.getenv("OPENAI_MODEL", "gpt-6-luna")
         base_url = os.getenv("OPENAI_BASE_URL")
+        # Empty value omits the parameter entirely.
+        reasoning_effort = os.getenv("OPENAI_REASONING_EFFORT", "none").strip().lower() or None
     elif provider == "deepseek":
         api_key = os.getenv("DEEPSEEK_API_KEY")
         model = os.getenv("DEEPSEEK_MODEL", "deepseek-v4-flash")
         base_url = os.getenv("DEEPSEEK_BASE_URL", "https://api.deepseek.com")
+        reasoning_effort = None
     else:
         raise ValueError(
             "Unsupported LLM_PROVIDER. Use 'openai' or 'deepseek'."
@@ -49,6 +52,7 @@ def get_llm_config():
         "model": model,
         "base_url": base_url,
         "api_key": api_key,
+        "reasoning_effort": reasoning_effort,
     }
 
 LLM_CONFIG = get_llm_config()
@@ -79,14 +83,17 @@ def translate_to_dutch(text):
 
     for attempt in range(MAX_RETRIES):
         try:
+            extra_args = {}
+            if LLM_CONFIG["reasoning_effort"]:
+                extra_args["reasoning_effort"] = LLM_CONFIG["reasoning_effort"]
             response = client.chat.completions.create(
                 model=LLM_CONFIG["model"],
-                reasoning_effort="none",
                 messages=[
                     {"role": "system", "content": "You are a professional Dutch translator."},
                     {"role": "user", "content": f"Translate the following text to Dutch:\n\n{text}"}
                 ],
                 temperature=0.3,
+                **extra_args,
             )
             return response.choices[0].message.content.strip()
         except (InternalServerError, APIConnectionError, RateLimitError) as e:

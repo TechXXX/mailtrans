@@ -23,6 +23,7 @@ Default behavior:
 
 - `LLM_PROVIDER=openai`
 - `OPENAI_MODEL=gpt-6-luna`
+- `OPENAI_REASONING_EFFORT=none` (OpenAI only; use e.g. `low` for harder texts, or leave empty to omit the parameter)
 
 If you run this project through GitHub Actions, GitHub uses whichever provider and model are configured through repository secrets or workflow environment variables, because the workflow simply runs:
 
