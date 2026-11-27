@@ -81,6 +81,7 @@ def translate_to_dutch(text):
         try:
             response = client.chat.completions.create(
                 model=LLM_CONFIG["model"],
+                reasoning_effort="none",
                 messages=[
                     {"role": "system", "content": "You are a professional Dutch translator."},
                     {"role": "user", "content": f"Translate the following text to Dutch:\n\n{text}"}
