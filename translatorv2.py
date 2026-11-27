@@ -84,15 +84,19 @@ def translate_to_dutch(text):
     for attempt in range(MAX_RETRIES):
         try:
             extra_args = {}
-            if LLM_CONFIG["reasoning_effort"]:
-                extra_args["reasoning_effort"] = LLM_CONFIG["reasoning_effort"]
+            effort = LLM_CONFIG["reasoning_effort"]
+            if effort:
+                extra_args["reasoning_effort"] = effort
+            # OpenAI reasoning models only accept the default temperature unless
+            # reasoning is explicitly "none" (verified for gpt-6-luna).
+            if LLM_CONFIG["provider"] != "openai" or effort == "none":
+                extra_args["temperature"] = 0.3
             response = client.chat.completions.create(
                 model=LLM_CONFIG["model"],
                 messages=[
                     {"role": "system", "content": "You are a professional Dutch translator."},
                     {"role": "user", "content": f"Translate the following text to Dutch:\n\n{text}"}
                 ],
-                temperature=0.3,
                 **extra_args,
             )
             return response.choices[0].message.content.strip()
